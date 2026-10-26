@@ -1,0 +1,6 @@
+# NUNCA subir: credenciales y datos pesados (GitHub rechaza archivos > 100 MB)
+env
+.env
+*.env
+obt_award_work_full.csv
+obt_muestra.csv

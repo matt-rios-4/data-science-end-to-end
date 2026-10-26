@@ -1,0 +1,238 @@
+=== PASO 1: RESUMEN ===
+Filas y columnas: (261633, 56)
+
+Tipos:
+ award_key                            str
+work_key                             str
+label                              int64
+funder_award_id                      str
+award_title                          str
+has_description                     bool
+funder_scheme                        str
+funding_type                         str
+funder_key                           str
+funder_name                          str
+funder_country_code                  str
+is_global_south                  float64
+institution_key                      str
+lead_institution_name                str
+lead_institution_country_code        str
+lead_institution_type                str
+award_topic_key                      str
+award_topic_name                     str
+award_subfield_name                  str
+award_field_name                     str
+award_domain_name                    str
+start_date_key                     int64
+award_start_date                     str
+award_start_year                 float64
+award_us_fiscal_year             float64
+end_date_key                       int64
+amount                           float64
+currency                             str
+amount_usd                       float64
+duration_days                    float64
+funded_outputs_count               int64
+institutions_count                 int64
+is_amount_invalid                   bool
+has_inconsistent_dates              bool
+work_doi                             str
+work_title                           str
+has_abstract                        bool
+publication_year                 float64
+publication_date_key               int64
+publication_date                     str
+work_type                            str
+language                             str
+cited_by_count                     int64
+fwci                             float64
+is_retracted                        bool
+authors_count                      int64
+work_topic_key                       str
+work_topic_name                      str
+work_subfield_name                   str
+work_field_name                      str
+work_domain_name                     str
+linked_authors_count               int64
+first_author_key                     str
+first_author_name                    str
+author_country_codes                 str
+_obt_built_at                        str
+dtype: object
+
+Faltantes por columna (n, %):
+                                    n     pct
+is_global_south                261633  100.00
+award_field_name               254891   97.42
+award_subfield_name            254891   97.42
+award_domain_name              254891   97.42
+amount_usd                     250436   95.72
+lead_institution_country_code  229805   87.83
+lead_institution_type          229684   87.79
+duration_days                  223380   85.38
+funder_scheme                  221977   84.84
+amount                         220185   84.16
+currency                       218921   83.67
+award_start_date               218469   83.50
+award_us_fiscal_year           218469   83.50
+award_start_year               218469   83.50
+award_title                    217641   83.19
+funding_type                   217632   83.18
+first_author_name               19201    7.34
+first_author_key                19201    7.34
+fwci                            16374    6.26
+funder_country_code             12255    4.68
+work_doi                         2755    1.05
+language                         2452    0.94
+work_domain_name                 1529    0.58
+work_subfield_name               1529    0.58
+work_field_name                  1529    0.58
+publication_date                  261    0.10
+publication_year                  257    0.10
+work_title                         21    0.01
+
+Pares (award_key, work_key) duplicados: 0
+Valores de label: [1]
+
+Describe numerico:
+                          count         mean  ...          75%           max
+label                 261633.0         1.00  ...         1.00  1.000000e+00
+is_global_south            0.0          NaN  ...          NaN           NaN
+start_date_key        261633.0   3325889.47  ...        -1.00  2.026050e+07
+award_start_year       43164.0      2015.90  ...      2020.00  2.026000e+03
+award_us_fiscal_year   43164.0      2016.01  ...      2020.00  2.026000e+03
+end_date_key          261633.0   2953711.34  ...        -1.00  2.032093e+07
+amount                 41448.0  12128440.09  ...   4160000.00  7.732140e+09
+amount_usd             11197.0   8864716.21  ...   2165142.00  1.196475e+09
+duration_days          38253.0      1667.42  ...      1826.00  1.826200e+04
+funded_outputs_count  261633.0      2144.88  ...       128.00  1.823440e+05
+institutions_count    261633.0         0.13  ...         0.00  1.000000e+01
+publication_year      261376.0      2019.61  ...      2024.00  2.026000e+03
+publication_date_key  261633.0  20176589.18  ...  20240305.00  2.026110e+07
+cited_by_count        261633.0        57.13  ...        45.00  6.640800e+04
+fwci                  245259.0         4.52  ...         4.21  9.078100e+02
+authors_count         261633.0        44.25  ...        12.00  5.000000e+03
+linked_authors_count  261633.0        39.22  ...        11.00  4.334000e+03
+
+[17 rows x 8 columns]
+
+=== PASO 2: DISTRIBUCION DE amount_usd ===
+amount_usd: 9613 awards con valor de 203173 (4.7%); a nivel de pares: 4.3%
+count    9.613000e+03
+mean     3.858730e+06
+std      2.625601e+07
+min      1.000000e+00
+25%      2.999990e+05
+50%      5.110730e+05
+75%      1.339351e+06
+max      1.196475e+09
+Name: amount_usd, dtype: float64
+
+=== PASO 3: ATIPICOS (IQR) ===
+IQR: Q1=299,999 Q3=1,339,351 limites=(-1,259,029, 2,898,379)
+Atipicos de amount_usd: 1464 awards (15.2% de los que tienen monto)
+Mediana 511,073 vs promedio 3,858,730 | asimetria 26.4 (en log10: 0.61)
+Montos <= USD 1000: 3 | <= USD 10: 2
+                                          funder_name  ... duration_days
+111688                              Office of Science  ...        8308.0
+2762                        U.S. Department of Energy  ...        7212.0
+23399                     National Science Foundation  ...        4291.0
+12679                     National Science Foundation  ...        4306.0
+113508  National Aeronautics and Space Administration  ...           NaN
+148006                    National Science Foundation  ...        4566.0
+10336                     National Science Foundation  ...        2633.0
+3514                        U.S. Department of Energy  ...        1876.0
+196039                      U.S. Department of Energy  ...        2008.0
+2764                        U.S. Department of Energy  ...        3571.0
+
+[10 rows x 4 columns]
+Awards con monto >= USD 1 000 M: 2
+
+=== PASO 4: RELACIONES CON amount_usd ===
+Correlacion Spearman duracion-monto: 0.486
+Correlacion Spearman citas-monto: -0.017
+
+Monto por funder (top 10 por pares):
+                                                    count     median        mean
+funder_name                                                                    
+National Science Foundation                         6149   450000.0   2968003.0
+National Institutes of Health                       1439   500000.0   1271658.0
+U.S. Department of Energy                            708  2013556.0   9793616.0
+National Aeronautics and Space Administration        359   460232.0   3558984.0
+Office of Science                                    147  2972000.0  14789447.0
+U.S. Department of Defense                           142  1147974.0   4313438.0
+Bill and Melinda Gates Foundation                    106  2451522.0   6411797.0
+American Heart Association                           100   200000.0    295692.0
+Centers for Disease Control and Prevention            90  5068088.0  10567383.0
+Cancer Prevention and Research Institute of Texas     63  2000000.0   2918868.0
+
+Monto por dominio:
+                    count    median
+award_domain_name                 
+Physical Sciences   1093  386006.0
+Life Sciences        562  442506.0
+Health Sciences      239  442288.0
+Social Sciences      113  319294.0
+
+Correlacion Spearman:
+                       amount_usd  ...  award_start_year
+amount_usd                  1.00  ...             -0.03
+duration_days               0.53  ...             -0.23
+funded_outputs_count        0.57  ...             -0.03
+institutions_count         -0.22  ...              0.15
+cited_by_count             -0.03  ...             -0.33
+fwci                        0.00  ...             -0.12
+authors_count               0.16  ...              0.02
+linked_authors_count        0.15  ...              0.04
+publication_year            0.13  ...              0.73
+award_start_year           -0.03  ...              1.00
+
+[10 rows x 10 columns]
+
+=== PASO 5: CONSULTAS PARA HALLAZGOS ===
+-- H1: monto disponible y moneda
+Awards sin monto: 193560 (95.3%)
+Con monto en moneda != USD (amount_usd queda NULL): 25674
+currency
+NaN    166814
+USD      9743
+EUR      6746
+CNY      5488
+JPY      4791
+GBP      4678
+Name: count, dtype: int64
+Faltante de monto por funder (top 8 funders):
+funder_name
+Deutsche Forschungsgemeinschaft                           100.0
+Japan Society for the Promotion of Science                100.0
+National Cancer Institute                                 100.0
+National Heart, Lung, and Blood Institute                 100.0
+National Institutes of Health                              87.1
+National Key Research and Development Program of China    100.0
+National Natural Science Foundation of China              100.0
+National Science Foundation                                11.4
+Name: amount_usd, dtype: float64
+
+-- H2: texto del award
+Pares sin descripcion de award: 227647 (87.0%)
+Pares sin abstract de la publicacion: 49476 (18.9%)
+
+-- H3: repeticion del award (el monto se repite en cada publicacion)
+Awards distintos: 203173 | pares por award: mediana 1.0 max 966
+Awards con 1 sola publicacion: 89.7% | awards con >10 publicaciones: 714 que suman 9.1% de los pares
+Top 5 awards con mas pares:
+ award_key
+G434337789     966
+G3003850029    735
+G969889393     438
+G3480869486    293
+G498139845     288
+dtype: int64
+
+-- Otros chequeos de validez
+duration_days <= 0: 79 | fechas inconsistentes: 66
+is_amount_invalid: 377 | publicaciones retractadas: 169
+Rango publication_year: 1916.0 - 2026.0
+cited_by_count: mediana 15.0 | p99 594.0 | max 66408
+
+Figuras guardadas en ./figuras

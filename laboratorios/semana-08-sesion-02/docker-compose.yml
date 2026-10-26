@@ -1,0 +1,6 @@
+services:
+  eda:
+    build: .
+    container_name: semana8
+    volumes:
+      - ./data-contenedor:/app/starter/figures
