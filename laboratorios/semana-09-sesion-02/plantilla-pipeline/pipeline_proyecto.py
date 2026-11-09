@@ -1,3 +1,16 @@
+"""Preparacion de los datos de mi proyecto, lista para produccion.
+
+Las features que decidiste en tu notebook de la sesion pasada viven aqui,
+dentro de funciones. Desde la Semana 10, tus notebooks de experimentos
+importan este archivo en vez de copiar el codigo:
+
+    from pipeline_proyecto import cargar_y_dividir, construir_preparacion
+
+Para comprobar que corre de principio a fin, sin notebook:
+
+    python3 pipeline_proyecto.py
+"""
+
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyRegressor

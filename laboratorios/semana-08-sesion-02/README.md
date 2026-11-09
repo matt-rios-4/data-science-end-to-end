@@ -8,19 +8,13 @@
 
 ## Requisitos antes de esta sesión
 
-pandas ya lo tienes desde la Semana 4. Instala matplotlib:
-
-```
-pip install matplotlib
-```
-
-Verifica con:
+pandas y matplotlib ya vienen en el Codespace. En tu laptop, instálalos con `pip install -r requirements.txt` desde la raíz del repositorio. Verifica con:
 
 ```
 python3 -c "import matplotlib; print(matplotlib.__version__)"
 ```
 
-Los scripts de hoy guardan cada gráfico como imagen en una carpeta `figuras/`. También puedes correr el mismo código en un notebook de Jupyter, donde el gráfico aparece debajo de la celda.
+Los laboratorios de hoy son notebooks de Jupyter, como el diagnóstico de la Semana 4: cada gráfico aparece debajo de la celda que lo dibuja. Una exploración se lee para decidir qué hacer con los datos; por eso va en un notebook y no en un script.
 
 ## Antes de empezar
 
@@ -42,23 +36,24 @@ El modelo aprendería con datos falsos. Esos 15 viajes suben el promedio de la t
 
 ## Ejercicio 1: resumen, distribución y atípicos
 
-Enunciado: [`starter/viajes_taxi.csv`](./starter/viajes_taxi.csv) tiene 3000 viajes en taxi de Nueva York: fecha y hora de inicio, zona de origen y de destino, distancia, duración, pasajeros, método de pago, tarifa y propina. Primera mirada: qué contiene, cómo se distribuye la tarifa y qué valores están fuera de lo esperable.
+Notebook: [`starter/ejercicio1_explorar.ipynb`](./starter/ejercicio1_explorar.ipynb), sobre [`starter/viajes_taxi.csv`](./starter/viajes_taxi.csv): 3000 viajes en taxi de Nueva York, con fecha y hora de inicio, zona de origen y de destino, distancia, duración, pasajeros, método de pago, tarifa y propina. Ya lee el archivo y arma los gráficos; faltan 4 `TODO`. Córrelo completo una vez antes de tocar nada (**Run All**).
 
-**Respuesta 1, antes de ver la solución:** en `describe()`, ¿qué dos valores de la tabla te harían sospechar de un error sin necesidad de graficar nada?
+**Respuesta 1 (TODO 1), antes de ver la solución:** en `describe()`, ¿qué dos valores de la tabla te harían sospechar de un error sin necesidad de graficar nada?
 
 El máximo de `tarifa`, que es 999.99 y está muy lejos del percentil 75 (32.55), y el mínimo de `duracion_min`, que es -74. Una duración no puede ser negativa.
 
-**Respuesta 2:** la regla del IQR marca más de 300 viajes con tarifa atípica. ¿Esperas que todos sean errores? ¿Cómo lo averiguarías?
+**Respuesta 2 (TODO 2):** mira el histograma después del TODO 2. ¿Por qué casi todo el histograma queda comprimido a la izquierda?
 
 No. El IQR marca 334 viajes (límite superior de 60.40 USD) pero solo 15 son el error de 999.99. Otros 302 tienen tarifa de exactamente 70.00, que es la tarifa fija de JFK, y los 17 restantes son viajes largos de 19 a 24 km. Para averiguarlo cruzo los atípicos con zona de origen, destino y distancia: 320 de los 334 pasan por JFK.
 
-**La formulación completa, tal como la resuelvo yo:**
+**Respuesta 3 (TODO 3 y 4):** la regla del IQR marca más de 300 viajes con tarifa atípica. ¿Esperas que todos sean errores? ¿Cómo lo averiguarías?
 
 El script está en `starter/EDA.py`. El dataset tiene 3000 filas y 10 columnas, con 120 pasajeros y 60 métodos de pago vacíos. Encontré 15 viajes con tarifa 999.99 y 10 con duración negativa (el mínimo es -74). El IQR marca 334 atípicos de tarifa, pero solo esos 15 son errores. Las figuras quedan en `starter/figures/`.
 
+
 ## Ejercicio 2: relaciones entre variables
 
-Solo o en pareja. Parte de la plantilla [`plantilla-ejercicio2/explorar_relaciones.py`](./plantilla-ejercicio2/explorar_relaciones.py) y córrela desde su carpeta (`cd plantilla-ejercicio2`, `python3 explorar_relaciones.py`): lee el mismo `starter/viajes_taxi.csv`. Quita solo los errores que el Ejercicio 1 ya confirmó y completa los 5 `TODO`: dispersión de distancia contra tarifa, propina por método de pago, correlaciones con la tarifa, y pasajeros vacíos o en 0.
+Solo o en pareja. Notebook: [`starter/ejercicio2_relaciones.ipynb`](./starter/ejercicio2_relaciones.ipynb), sobre el mismo `viajes_taxi.csv`. Quita solo los errores que el Ejercicio 1 ya confirmó y completa los 5 `TODO`: dispersión de distancia contra tarifa, propina por método de pago, correlaciones con la tarifa, y pasajeros vacíos o en 0. La última celda imprime una comprobación por TODO: completa los 5 hasta que todas digan `OK`.
 
 **Hallazgo 1: qué muestra el gráfico de distancia contra tarifa, además de la tendencia general.**
 
@@ -74,7 +69,7 @@ No. La duración correlaciona 0.956 con la tarifa, pero solo se conoce cuando te
 
 ## Ejercicio 3: explora el dataset de tu proyecto
 
-Usa el archivo que tu pipeline de la Semana 7 deja listo para modelar, y la plantilla [`plantilla-eda/explorar_proyecto.py`](./plantilla-eda/explorar_proyecto.py).
+Usa el archivo que tu pipeline de la Semana 7 deja listo para modelar. Copia la plantilla [`plantilla-eda/explorar_proyecto.ipynb`](./plantilla-eda/explorar_proyecto.ipynb) a `psets/proyecto/modelado/`: el notebook es tu entregable, con el código, lo que mostró y lo que concluyes en el mismo lugar.
 
 ### Paso 1: resumen y variable objetivo (5 minutos)
 
@@ -88,11 +83,12 @@ Completa los pasos 4 y 5: la relación entre tu objetivo y la variable que esper
 
 El script es `plantilla-eda/explorar_proyecto.py` y guarda 8 figuras en `plantilla-eda/figuras/`. En la dispersión de duración contra monto (escala log) la correlación de Spearman es 0.49: a mayor duración, mayor monto. Por funder, la mediana del monto es 450 000 USD en NSF, 500 000 en NIH, 2.0 M en DOE y 5.1 M en CDC. También consulté los faltantes de monto por funder, las monedas y cuántas veces se repite cada award.
 
+
 ### Paso 3: tres hallazgos que afectarían el modelado (10 minutos)
 
-Para cada hallazgo, escribe qué encontraste, el número o el gráfico que lo confirma, y qué cambia en el modelo por su causa (una fila que quitas, una columna que no puedes usar, una variable que hay que transformar).
+En el paso 5 del notebook, para cada hallazgo: una celda de código con el número o el gráfico que lo confirma, y debajo, en la celda de texto, qué encontraste y qué cambia en el modelo por su causa (una fila que quitas, una columna que no puedes usar, una variable que hay que transformar). Antes de hacer commit, reinicia el kernel y corre todo.
 
-**Hallazgo 1:**
+**Ruta de tu notebook de exploración en tu fork:**
 
 Hallazgo 1: casi no hay montos y faltan según el funder. Solo 9 613 de 203 173 awards (4,7 %) traen `amount_usd`. NSF casi siempre lo informa (le falta en 11 %), a NIH le falta en 87 % y a NCI, NHLBI, JSPS, NSFC y DFG en 100 %. Además 25 674 awards traen el monto en otra moneda (EUR, CNY, JPY, GBP) y quedan sin `amount_usd`. Un modelo del monto se entrenaría casi solo con NSF y NIH y no funcionaría para los funders que no lo publican, así que habría que convertir las monedas o medir el error por funder.
 
