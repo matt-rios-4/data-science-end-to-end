@@ -11,6 +11,7 @@ La documentacion interactiva queda en el puerto 8000, ruta /docs.
 
 import os
 from datetime import datetime
+from typing import Optional
 
 import joblib
 import pandas as pd
@@ -33,12 +34,15 @@ app = FastAPI(title="Tarifa estimada de taxis")
 
 class Viaje(BaseModel):
     """Lo que la app sabe de un viaje antes de que empiece."""
-    # TODO 1: declara cada dato que manda la app, con su tipo. La fecha (como
-    # datetime, para que una fecha mal escrita se rechace) y las zonas son
-    # obligatorias; distancia_km, pasajeros y metodo_pago pueden llegar
-    # vacios (la preparacion los imputa), con valor por defecto None.
+    # La fecha (como datetime, para que una fecha mal escrita se rechace) y las
+    # zonas son obligatorias; distancia_km, pasajeros y metodo_pago pueden
+    # llegar vacios (la preparacion los imputa)
+    fecha_hora_inicio: datetime
     zona_origen: str
     zona_destino: str
+    distancia_km: Optional[float] = None
+    pasajeros: Optional[float] = None
+    metodo_pago: Optional[str] = None
 
 
 @app.get("/salud")
@@ -48,9 +52,9 @@ def salud():
 
 @app.post("/predecir")
 def predecir(viaje: Viaje):
-    # TODO 2: convierte el viaje en un DataFrame de una fila
-    # (viaje.model_dump() lo da como diccionario), agrega las features y
-    # estima la tarifa con el modelo.
-    tarifa = 0.0
+    # El viaje, como DataFrame de una fila, con las mismas features del entrenamiento
+    datos = agregar_features(pd.DataFrame([viaje.model_dump()]))
+    datos[["distancia_km", "pasajeros"]] = datos[["distancia_km", "pasajeros"]].astype(float)
+    tarifa = modelo.predict(datos[NUMERICAS + YA_LISTAS + CATEGORICAS])[0]
 
     return {"tarifa_estimada": round(float(tarifa), 2)}

@@ -16,17 +16,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué pasos separan un modelo entrenado en un notebook de un modelo que otra aplicación puede usar?**
 
-_(tu respuesta)_
+Pasos: exportar el modelo entrenado a un archivo (por ejemplo, joblib), envolverlo en una API que valide la entrada y calcule las mismas features, probarla, y empaquetarla con sus dependencias para que otra aplicación pueda llamarla por HTTP.
 
 **¿Para qué usa el artículo un contenedor, si el servicio ya corre en la máquina de quien lo escribió?**
 
-_(tu respuesta)_
+El contenedor empaqueta el código, el modelo y las versiones exactas de las librerías, así que el servicio corre igual en cualquier máquina. Que corra en la máquina de quien lo escribió no garantiza que corra en otra con otras versiones o con otro sistema operativo.
 
 ## Pregunta de apertura
 
 La sesión pasada, la app leía las tarifas de una tabla calculada de noche. Cuando un pasajero escribe un destino que no estaba reservado, no hay ninguna fila que leer. ¿Qué tendría que existir para que la app le pregunte al modelo en ese momento, y qué le mandaría?
 
-_(tu respuesta)_
+Tendría que existir un servicio siempre levantado, con el modelo cargado y expuesto como una API: la app le manda por HTTP los datos del viaje (fecha y hora, zonas, distancia, pasajeros, método de pago) y recibe la tarifa estimada en la respuesta.
 
 ## Ejercicio 1: la tarifa, como servicio
 
@@ -48,41 +48,41 @@ curl -X POST localhost:8000/predecir -H "Content-Type: application/json" -d '{"f
 
 **Respuesta 1 (antes de los TODO):** sin resolver, `/salud` dice que el modelo está cargado, `/predecir` responde 200 y `pytest` dice `3 passed`. ¿Qué de esa salida debería preocuparte?
 
-_(tu respuesta)_
+Que `pytest` diga `3 passed` y `/salud` diga que el modelo está cargado no prueba que `/predecir` valide nada ni que calcule bien: sin el esquema completo, el servicio acepta cualquier cosa y las pruebas pasan sin revisar los casos de error. Un 200 y pruebas en verde sin pruebas de entradas malas no dan confianza.
 
 **Respuesta 2 (TODO 1):** con el esquema completo, ¿qué esperas que responda el servicio a un viaje sin `distancia_km`? ¿Y a uno sin `zona_origen`?
 
-_(tu respuesta)_
+Un viaje sin `distancia_km` recibe una tarifa, porque en el esquema es opcional y el pipeline imputa el dato; uno sin `zona_origen` recibe 422, porque es obligatoria (se comprobó: `Field required` en `zona_origen`).
 
 **Respuesta 3 (TODO 2):** el modelo se entrenó con `hora_sin`, `hora_cos` y `es_hora_pico`, pero la app manda solo la fecha y hora. ¿Qué pasaría si el servicio calculara `es_hora_pico` con otras horas que las del entrenamiento?
 
-_(tu respuesta)_
+El servicio daría predicciones sesgadas sin avisar: el modelo aprendió que la hora pico es un conjunto de horas concreto, y si el servicio usa otras, el mismo viaje recibiría otra tarifa que en el entrenamiento. Por eso las features se calculan con las mismas funciones del entrenamiento (`features_taxis.py`), importadas y no copiadas.
 
 **Respuesta 4 (TODO 3 y 4):** el código 422 del viaje sin zona de origen, ¿lo produce tu código o FastAPI? ¿La petición llega al modelo?
 
-_(tu respuesta)_
+El 422 lo produce FastAPI, con la validación de pydantic, antes de que corra mi código; la petición no llega al modelo.
 
 **Respuesta 5 (TODO 5):** construye y corre la imagen con el `CMD` sin resolver (`docker build -t servicio-tarifa .` y `docker run -p 8000:8000 servicio-tarifa`). El log dice que uvicorn está corriendo, pero `curl localhost:8000/salud` falla. ¿Por qué?
 
-_(tu respuesta)_
+Porque el contenedor escucha solo en `127.0.0.1` dentro de sí mismo: el puerto 8000 publicado con `-p 8000:8000` no alcanza a un servicio que no escucha en `0.0.0.0`. El log dice que uvicorn corre, pero desde afuera no se puede entrar; el `CMD` tiene que arrancar uvicorn con `--host 0.0.0.0`.
 
 **Lo que respondió el servicio:**
 
-_(anota la tarifa del viaje de Midtown al aeropuerto, y la respuesta completa al viaje sin zona de origen)_
+El viaje de Midtown a JFK Airport (26.4 km, 2 pasajeros, tarjeta) recibió `{"tarifa_estimada": 70.39}`. El viaje sin zona de origen recibió 422 con `{"detail": [{"type": "missing", "loc": ["body", "zona_origen"], "msg": "Field required", ...}]}`.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Mi voto fue por la opción que dice que lo que hace que el servicio sea confiable es validar la entrada y calcular las features con el mismo código del entrenamiento, no solo que el modelo esté cargado.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Si la entrada no se valida, un dato malo llega al modelo y produce una predicción sin sentido o una excepción 500; si las features se calculan distinto, la predicción cambia sin que nadie lo note. El 200 de `/salud` no cubre nada de eso.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No cambié de voto; al discutir con mi pareja coincidimos en que la validación y las features compartidas son lo que hace confiable el servicio.
 
 ## Ejercicio 2: el fraude, en el momento del pago
 
@@ -90,19 +90,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). La se
 
 **Respuesta 1:** levanta el servicio y evalúa dos pagos: uno de madrugada, por app, con tarjeta nueva, dos intentos fallidos y ningún viaje previo; otro de la tarde, con tarjeta conocida y 22 viajes previos. ¿Qué probabilidad y qué decisión recibió cada uno?
 
-_(tu respuesta)_
+El pago de madrugada, por app, con tarjeta nueva, dos intentos fallidos y ningún viaje previo recibió probabilidad 0.9995 y `revisar: true`. El pago de la tarde, con tarjeta conocida y 22 viajes previos, recibió 0.1324 y también quedó en `revisar: true`, porque 0.1324 supera el umbral de 0.10 (los valores exactos de monto y distancia que usé son de ejemplo, y la segunda probabilidad cambia con ellos).
 
 **Respuesta 2:** el servicio devuelve la decisión (`revisar`) además de la probabilidad. ¿Qué gana la app con eso? ¿Qué tendría que cambiar si la empresa decide mañana que el umbral es 0.20?
 
-_(tu respuesta)_
+Con la decisión, la app no tiene que conocer el umbral ni duplicarlo: solo hace lo que el servicio dice (revisar o no). Si el umbral pasa a 0.20, se cambia la constante `UMBRAL` en `servicio_fraude.py` y se vuelve a desplegar el servicio; la app no cambia.
 
 **Respuesta 3:** el mismo pago, evaluado por este servicio y por el lote de la sesión pasada, ¿da la misma probabilidad? ¿Qué tiene que ser igual en los dos para que así sea?
 
-_(tu respuesta)_
+Sí, debe dar la misma probabilidad si es el mismo pago, el mismo modelo (la misma versión del archivo) y las mismas features calculadas igual. Por eso las dos partes importan la misma preparación (`preparacion_pagos.py`) en vez de copiarla.
 
 **Si terminas antes:** manda a `/evaluar_pago` un pago con `"monto": "cuarenta"`. ¿Qué responde el servicio, y qué línea de `servicio_fraude.py` produce esa respuesta?
 
-_(tu respuesta)_
+Con `"monto": "cuarenta"` el servicio responde 422 (no es un número), sin llegar al modelo. Lo produce el campo `monto: float` de la clase `Pago` en `servicio_fraude.py`: pydantic intenta convertir el texto a float y falla.
 
 ## Ejercicio 3: el servicio de tu proyecto
 
@@ -126,11 +126,13 @@ En `proyecto/README.md`, agrega la sección **Cómo correr el servicio**: cómo 
 
 **¿Qué datos recibe tu servicio, y cuáles de tus features calcula él mismo? ¿Cómo sabes que las calcula igual que en el entrenamiento?**
 
-_(tu respuesta)_
+El servicio recibe lo que la app conoce de un award: funder, fechas de inicio y fin, tipo de apoyo, tipo de institución principal, cantidad de instituciones y si tiene descripción (y opcionalmente un `award_key`). Él calcula `duracion_anios` y `escala_apoyo` con `agregar_features`, importada de `modelado/pipeline_proyecto.py`. Lo sé porque una prueba (`test_las_features_del_servicio_son_las_del_entrenamiento`) compara las columnas y los valores con los del entrenamiento.
 
 **Pega una petición a tu servicio corriendo en el contenedor, y su respuesta:**
 
-_(tu respuesta)_
+Petición: `curl -X POST localhost:8000/predecir -H "Content-Type: application/json" -d '{"funder_name": "National Science Foundation", "funding_type": "grant", "lead_institution_type": "education", "institutions_count": 2, "has_description": true, "fecha_inicio": "2026-01-01", "fecha_fin": "2029-01-01"}'`.
+
+Respuesta: `{"id_prediccion": "c9ad0862f4bf4b208dbb53fa610f9513", "monto_estimado_usd": 296687, "log10_monto": 5.4723, "rango_factor_2_usd": [148343, 593373], "version_modelo": "1"}`. (La misma petición se probó con el servicio en memoria; la imagen de Docker se construye con los pasos de `psets/proyecto/README.md`.)
 
 ## Antes de la próxima sesión
 
@@ -138,4 +140,4 @@ _(tu respuesta)_
 
 Tu servicio carga `modelo.joblib`, el archivo que exportaste hoy. Si la semana que viene reentrenas y vuelves a exportar, el archivo se reemplaza. Si mañana un usuario reclama por una predicción de hoy, ¿cómo sabrías qué modelo la produjo? ¿Y cómo volverías al modelo anterior si el nuevo resulta peor?
 
-_(tu respuesta)_
+Cada predicción dice qué modelo la produjo: `version_modelo` en la respuesta y en el registro `monitoreo/predicciones.jsonl`, con la versión del registro de MLflow (`grantmatch-monto`). Si el nuevo resulta peor, muevo el alias `produccion` a la versión anterior con `python -m servicio.promover <version>`, vuelvo a exportar y reconstruyo la imagen. Sin registro, un archivo `modelo.joblib` reemplazado no deja rastro de qué se usó.
