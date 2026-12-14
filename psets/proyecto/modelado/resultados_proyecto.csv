@@ -1,0 +1,8 @@
+modelo,mae_log_entrenamiento,mae_log_prueba,brecha,segundos
+linea base (mediana),0.4782,0.3964,-0.0817,0.036
+lineal sin regularizar,0.3668,18468864928.5073,18468864928.1406,0.046
+ridge alpha=1,0.3673,0.3232,-0.0442,0.054
+ridge alpha=10,0.3689,0.3227,-0.0462,0.048
+bosque aleatorio,0.2348,0.3116,0.0769,3.982
+bosque min_samples_leaf=5,0.2871,0.2952,0.0081,3.169
+gradient boosting,0.3139,0.2947,-0.0192,0.898

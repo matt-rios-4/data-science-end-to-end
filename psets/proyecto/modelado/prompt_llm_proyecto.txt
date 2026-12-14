@@ -1,0 +1,47 @@
+Estimas el monto en dolares de un award de investigacion. Abajo hay 30 awards con su monto real y 10 awards sin monto. Responde solo con 10 numeros (el monto en dolares, sin simbolos), uno por linea, en el mismo orden de los awards sin monto, sin texto adicional. Si un dato falta, el valor esta vacio.
+
+Awards con monto:
+funder_name,funding_type,lead_institution_type,institutions_count,duracion_anios,has_description,anio_inicio,monto_usd
+U.S. Department of Energy,grant,,0,27.2,1,1996,2575000
+National Aeronautics and Space Administration,grant,,0,0.9,1,2018,3483974
+National Institutes of Health,fellowship,education,1,2.0,1,2017,36084
+National Science Foundation,grant,education,1,5.5,1,2016,1011903
+National Science Foundation,grant,education,1,4.0,1,2015,228000
+National Science Foundation,grant,education,1,4.0,1,2019,428998
+National Science Foundation,grant,education,1,4.0,1,2015,356431
+National Science Foundation,grant,education,1,2.0,1,2004,126481
+U.S. Department of Defense,grant,,0,3.0,1,2018,1230174
+U.S. Department of Energy,grant,,0,16.5,1,2007,19747963
+National Science Foundation,grant,education,1,7.0,1,2011,881453
+National Science Foundation,grant,education,1,5.0,1,2011,702415
+National Science Foundation,grant,education,1,4.0,1,2019,353116
+National Science Foundation,grant,education,1,5.0,1,2011,449532
+National Science Foundation,grant,education,1,4.0,1,2006,136776
+National Science Foundation,cooperative_agreement,education,1,6.0,1,2011,112500000
+National Science Foundation,grant,education,1,5.0,1,2014,491713
+National Institutes of Health,program,education,1,9.9,1,2018,2287497
+National Science Foundation,grant,education,1,4.0,1,2008,390000
+National Science Foundation,grant,education,1,4.0,1,2014,345852
+U.S. Department of Energy,grant,,0,4.0,1,2019,2285000
+National Science Foundation,grant,facility,1,5.2,1,2004,544794
+National Science Foundation,grant,education,1,5.0,1,2017,843718
+Congressionally Directed Medical Research Programs,grant,,0,3.0,1,2014,344589
+National Science Foundation,grant,education,1,4.0,1,2019,500000
+Cancer Prevention and Research Institute of Texas,grant,healthcare,1,,1,2017,2000000
+National Science Foundation,grant,education,1,2.3,1,2017,175000
+National Science Foundation,grant,education,1,4.0,1,2002,324500
+National Aeronautics and Space Administration,grant,,0,0.5,1,2014,330666
+National Science Foundation,grant,education,1,5.0,1,2007,274231
+
+Awards sin monto:
+funder_name,funding_type,lead_institution_type,institutions_count,duracion_anios,has_description,anio_inicio
+U.S. Department of Energy,grant,,0,2.2,1,2020
+Office of Science,grant,education,2,5.0,1,2021
+National Science Foundation,grant,education,1,3.0,1,2023
+National Science Foundation,grant,education,1,5.0,1,2022
+U.S. Department of Energy,grant,,0,3.0,1,2020
+National Institutes of Health,career_development,education,1,1.0,1,2022
+National Science Foundation,grant,education,1,3.0,1,2021
+National Institutes of Health,cooperative_agreement,education,1,6.0,1,2020
+National Science Foundation,grant,education,1,3.0,1,2024
+National Science Foundation,grant,education,1,4.0,1,2022

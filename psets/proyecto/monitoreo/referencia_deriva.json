@@ -1,0 +1,32 @@
+{
+  "funder_name": {
+    "categorias": [
+      "National Institutes of Health",
+      "National Science Foundation",
+      "U.S. Department of Energy",
+      "otros"
+    ],
+    "proporciones": [
+      0.17359709325797335,
+      0.6855066612838111,
+      0.03875656035526847,
+      0.10213968510294712
+    ]
+  },
+  "escala_apoyo": {
+    "categorias": [
+      "centro",
+      "individual",
+      "proyecto",
+      "otros"
+    ],
+    "proporciones": [
+      0.07307226483649576,
+      0.05732741219216794,
+      0.8696003229713363,
+      0.0
+    ]
+  },
+  "ventana": 100,
+  "umbral": 0.2
+}

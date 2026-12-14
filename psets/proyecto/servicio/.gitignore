@@ -1,0 +1,4 @@
+# Se regeneran con exportar_modelo.py
+modelo.joblib
+modelo_version.txt
+modelo_info.json

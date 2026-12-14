@@ -1,0 +1,7 @@
+esquema,modelo,mae_log_promedio,mae_log_desviacion,pliegues_mae_log,dentro_factor_2,sobreestimados_2x,subestimados_2x,costo_por_award
+temporal,gradient boosting (final),0.315,0.026,"[0.364, 0.312, 0.314, 0.288, 0.298]",0.619,0.141,0.24,0.522
+temporal,bosque min_samples_leaf=5,0.3162,0.03,"[0.374, 0.313, 0.309, 0.288, 0.297]",0.618,0.144,0.238,0.526
+temporal,linea base (mediana),0.4334,0.0485,"[0.522, 0.44, 0.421, 0.404, 0.381]",0.528,0.187,0.285,0.66
+aleatorio,gradient boosting (final),0.3122,0.0038,"[0.314, 0.315, 0.312, 0.305, 0.315]",0.611,0.194,0.196,0.583
+aleatorio,bosque min_samples_leaf=5,0.3077,0.0068,"[0.304, 0.313, 0.314, 0.296, 0.311]",0.624,0.188,0.188,0.565
+aleatorio,linea base (mediana),0.457,0.0141,"[0.459, 0.453, 0.466, 0.433, 0.475]",0.502,0.209,0.29,0.707
