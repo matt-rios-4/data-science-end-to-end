@@ -47,6 +47,6 @@ print("\nSpearman funded_outputs_count vs log10(monto):",
 
 print(awards[["award_key", "funder_name", "funding_type", "duracion_anios", "escala_apoyo", OBJETIVO]].head())
 COLUMNAS = ["award_key", "award_start_date", "funder_name", "funding_type", "lead_institution_type",
-            "institutions_count", "has_description", "duracion_anios", "escala_apoyo", "amount_usd", OBJETIVO]
+            "institutions_count", "has_description", "duration_days", "duracion_anios", "escala_apoyo", "amount_usd", OBJETIVO]
 awards[COLUMNAS].to_csv("awards_features.csv", index=False)  # insumo de la Semana 9, Sesion 2
 print(f"\nawards_features.csv: {awards.shape[0]} filas, {len(COLUMNAS)} columnas")
