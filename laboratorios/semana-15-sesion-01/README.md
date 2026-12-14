@@ -16,17 +16,17 @@ A partir de la lectura previa:
 
 **¿En qué fases divide el artículo la vida de un modelo? ¿Qué dice sobre cuándo hay que retirarlo y qué hay que hacer al retirarlo?**
 
-_(tu respuesta)_
+El artículo divide la vida del modelo en desarrollo, validación, despliegue, monitoreo y retiro. Dice que hay que retirarlo cuando queda obsoleto, deja de cumplir su objetivo o una norma, o cuesta más de lo que aporta, y que al retirarlo hay que documentar la decisión, avisar a quien lo usa, tener un reemplazo, archivar el modelo y sus datos, y cerrar los accesos.
 
 **El artículo dice que un modelo se retira cuando queda obsoleto o deja de cumplir una norma. ¿Alcanza eso para decidir, un lunes cualquiera, si el modelo de tu proyecto se apaga?**
 
-_(tu respuesta)_
+No alcanza: un lunes cualquiera nadie sabe si el modelo está "obsoleto". Hace falta un criterio operativo escrito antes: qué métrica, qué umbral, cuántos períodos seguidos y qué respuesta (revisar, ajustar o retirar), además de quién decide. Sin eso la decisión depende de la intuición del momento.
 
 ## Pregunta de apertura
 
 La sesión pasada te pregunté bajo qué condición apagarías el modelo de tu proyecto, y quién tendría que enterarse. Escribe tu respuesta de entonces, o la de hoy si cambió.
 
-_(tu respuesta)_
+Apagaría el modelo si su error pasa a ser peor que el de la línea base (MAE en log10 mayor que 0.40) durante dos años seguidos con al menos 20 montos publicados, o si un grupo de awards queda sistemáticamente subestimado (sesgo mayor que +0.60 en log10). El responsable del proyecto decide, y se avisa a quienes usan las estimaciones (`psets/proyecto/docs/criterio_retirada.md`).
 
 ## Ejercicio 1: el criterio de la tarifa, en código
 
@@ -38,29 +38,29 @@ python criterio_retirada.py
 
 **Respuesta 1 (TODO 1 y 2):** el 47% de los pasajeros pagó más de 20% sobre lo estimado en la semana del 16 de noviembre. ¿Apagarías el modelo esa misma semana, o esperarías a la siguiente? ¿Qué pierdes en cada caso?
 
-_(tu respuesta)_
+Esperaría a la siguiente semana antes de apagar: una sola semana mala puede ser un accidente, y apagar de inmediato deja a los pasajeros sin estimación y sin un reemplazo. Pero esperar una semana más significa que casi la mitad de los pasajeros paga más de lo que le mostró la app, así que habría que ajustar (reentrenar) desde ya y apagar solo si la segunda semana sigue mal.
 
 **Respuesta 2 (TODO 3):** antes del aumento del 16 de noviembre, el modelo parecía funcionar: solo 4.4% de los pasajeros pagaba más de 20% sobre lo estimado. ¿Crees que eso vale igual para todas las zonas de origen? ¿Cuál esperas que esté peor, y por qué?
 
-_(tu respuesta)_
+No creo que valga igual para todas las zonas: el 4.4 % es un promedio que puede esconder zonas donde el modelo se equivocaba más. Espero que esté peor una zona con pocos viajes de entrenamiento o con tarifas más variables, por ejemplo Harlem, porque el modelo vio menos casos y se equivoca más; un promedio bajo no garantiza que nadie salga perjudicado.
 
 **Respuesta 3 (TODO 4):** la tabla final dice `ajustar` en la semana del 16 y `retirar` en la del 23. ¿Qué tiene que pasar el día que el script dice `retirar`? ¿Qué ve el pasajero en la app a partir de ese momento?
 
-_(tu respuesta)_
+El día que el script dice `retirar`, hay que apagar el modelo, avisar a quien decide y a operaciones, activar el reemplazo y documentar la decisión. El pasajero deja de ver la tarifa estimada que calculaba el modelo y pasa a ver el reemplazo (una tarifa por distancia con una fórmula fija o la tarifa del taxímetro), con menos precisión pero sin sorpresas.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Mi voto fue por la opción que dice que el criterio de retirada debe escribirse antes, con métrica, umbral y número de períodos medibles con el monitoreo, y no como un "si el modelo empeora" genérico.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Un criterio medible (por ejemplo, más del 20 % de pasajeros pagando más de 20 % sobre lo estimado en dos semanas seguidas) evita decidir con el miedo del momento, distingue ajustar de retirar y define quién actúa. Una frase genérica no se puede comprobar con los datos que ya se registran.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No cambié de voto. Mi pareja y yo coincidimos en que esperar una semana evita apagar por un accidente, y que hay que fijar de antemano cuántas semanas malas justifican retirar.
 
 ## Ejercicio 2: el criterio del fraude
 
@@ -68,19 +68,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). Los p
 
 **Respuesta 1:** ¿qué decisión te dio la semana del 23 de noviembre? ¿Por qué el script no la juzga todavía, si su recall ya está calculado?
 
-_(tu respuesta)_
+Dio `ajustar` la semana del 16 y la del 23 la marcó `esperar`. El script no la juzga todavía porque la semana no es madura: faltan contracargos por confirmarse (hasta 21 días), por lo que su recall calculado todavía está inflado o incompleto y no es definitivo.
 
 **Respuesta 2:** ¿qué origen de tarjeta te salió para revisar? Ponlo en la unidad de quien paga: de cada 100 compras legítimas de ese grupo, ¿a cuántas el sistema las manda a revisión? ¿Y en el total?
 
-_(tu respuesta)_
+Salió la tarjeta extranjera. En la unidad de quien paga: de cada 100 compras legítimas con tarjeta extranjera, unas 10 se mandan a revisión; en el total, unas 3 o 4 de cada 100. Quien paga con tarjeta extranjera recibe casi el triple de revisiones.
 
 **Respuesta 3:** ese grupo aparece en las semanas en que el modelo funcionaba bien: el recall era 0.77 y 0.74. ¿Ajustar, retirar o seguir igual? ¿Quién tendría que decidirlo, y qué necesita saber?
 
-_(tu respuesta)_
+Aunque el modelo funcionara bien en total, ese grupo recibe muchas más falsas alarmas. No retiraría el modelo: ajustaría, con un umbral distinto o una revisión del grupo. Debería decidirlo el responsable del producto junto con riesgo y con fraude, y necesitan saber cuántos clientes afecta, cuánto cuesta la molestia y si los clientes pueden reclamar.
 
 **Si terminas antes:** cambia `HOY` a `"2026-12-21"` y corre de nuevo. ¿Qué cambia en la semana del 23, y por qué una semana de espera cambió la decisión?
 
-_(tu respuesta)_
+Con `HOY` en 2026-12-21 la semana del 23 de noviembre ya es madura: sus fraudes ya se confirmaron y la decisión pasa de `esperar` a ajustar o retirar según su recall y costo. Una semana de espera cambió la decisión porque llegaron los contracargos que faltaban y el recall deja de ser provisional.
 
 ## Ejercicio 3: el criterio de retirada de tu proyecto
 
@@ -97,11 +97,11 @@ Usa tu proyecto en [`psets/proyecto/`](../../psets/README.md). Esta vez no hay p
 
 **¿Qué condición de tu criterio se hubiera cumplido ya, con los datos de tu monitoreo de las Semanas 13 y 14?**
 
-_(tu respuesta)_
+Si se hubieran aplicado a mis datos de monitoreo, se habría cumplido la condición de revisar por deriva de datos cuando llegaran funders o duraciones distintas a las de entrenamiento, y la condición de ajustar si el error de las semanas con montos reales supera el doble del de prueba.
 
 **¿En qué grupo de tus datos el error del modelo perjudica más, y por qué ese y no otro?**
 
-_(tu respuesta)_
+El error perjudica más a los awards grandes (centros y programas de varios años), que el modelo subestima: tienen pocos ejemplos y una cola larga, así que cualquier error en log10 equivale a millones de dólares. Perjudica también a los funders con pocos awards en el entrenamiento, porque casi no hay datos con que aprender sus montos típicos.
 
 ## Antes de la próxima sesión
 

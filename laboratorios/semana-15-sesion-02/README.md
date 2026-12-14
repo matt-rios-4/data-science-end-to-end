@@ -57,7 +57,7 @@ python cargar.py
 
 **Respuesta 1 (TODO 1 y 2):** con el período provisional, ¿desde qué fecha empezaba la validación? Si el modelo se usa por primera vez en enero de 2017, ¿qué sabría al entrenar que ese día todavía no existe?
 
-_(tu respuesta)_
+Con el período provisional (una de cada cinco reservas al azar), la validación empezaba mezclada con el entrenamiento, no en una fecha. Si el modelo se usa por primera vez en enero de 2017, al entrenar sabría cosas que ese día todavía no existen: las cancelaciones y las llegadas de enero a agosto de 2017. Por eso el período sale de `arrival_date`: entrenar con el pasado y validar con el futuro.
 
 ## Etapa 2: entrenar y elegir
 
@@ -75,11 +75,11 @@ python entrenar.py
 
 **Respuesta 2 (antes del TODO 5):** costo 0 y recall 1.0 en los dos modelos. ¿Qué columna lo explica? ¿Qué día se conoce su valor?
 
-_(tu respuesta)_
+Lo explica `reservation_status`, que dice si la reserva terminó cancelada o con salida del huésped. Su valor se conoce solo cuando la reserva ya se canceló o el huésped ya se fue, es decir, después de la fecha de llegada; el día que se puntúa (el lunes de esa semana) todavía no existe. Es fuga de información.
 
 **Respuesta 3 (después del TODO 5):** ¿qué modelo gana, con qué umbral y qué costo? ¿Cuánto ahorra, en euros y en porcentaje, frente a no sobrevender nunca?
 
-_(tu respuesta)_
+Gana el bosque aleatorio, con umbral 0.5 y un costo de 421 900 euros en validación (la línea base logística, con umbral 0.55, cuesta 444 200). Sin modelo, es decir, sin sobrevender nunca, el costo es 673 600 euros: el bosque ahorra 251 700 euros, el 37 % (recall 0.58, precisión 0.85).
 
 ## Etapa 3: registrar
 
@@ -96,7 +96,7 @@ python registrar.py
 
 **Respuesta 4:** en MLflow, el experimento tiene también las corridas con costo 0. ¿Por qué `registrar.py` no eligió una de ellas? Si alguien pregunta dentro de un mes con qué columnas se entrenó el modelo de `produccion`, ¿dónde lo ves?
 
-_(tu respuesta)_
+`registrar.py` ordena por `metrics.costo_validacion` y las corridas con costo 0 eran las del modelo con fuga de `reservation_status`, de una ejecución anterior; solo mira la última ejecución (parámetro `ejecucion`). Las columnas con que se entrenó quedan en los parámetros de la corrida (`columnas`), a la que se llega desde la versión `produccion` en la pestaña Models de MLflow.
 
 ## Etapa 4: puntuar la semana
 
@@ -114,11 +114,11 @@ pytest -v
 
 **Respuesta 5:** ¿cuántas llegadas tiene la semana del 7 de agosto y cuántas se sobrevenden? Esta decisión se toma en lote, el lunes. ¿Qué tendría que pasar en el hotel para que hiciera falta puntuar cada reserva en línea, al momento de hacerla?
 
-_(tu respuesta)_
+La semana del 7 de agosto tiene 1 089 llegadas y 236 se sobrevenden (la corrida usa la versión 1 y el umbral 0.5). Para puntuar cada reserva en línea haría falta que el hotel decidiera sobrevender en el momento de la reserva, por ejemplo si vendiera por una plataforma con disponibilidad en tiempo real y tuviera que cerrar la habitación al instante; mientras la decisión sea semanal, el lote basta.
 
 **Respuesta 6 (TODO 10):** antes de escribir los `assert`, ¿qué decía `pytest` de `test_sobrevender_sigue_al_umbral`? ¿Por qué eso no prueba nada?
 
-_(tu respuesta)_
+Antes de escribir los `assert`, `pytest` decía que la prueba pasaba (en verde), pero eso no prueba nada: sin `assert` la prueba no comprueba ningún resultado. Una prueba que no puede fallar no protege contra ningún error.
 
 ## Etapa 5: monitorear y decidir
 
@@ -135,15 +135,15 @@ python monitorear.py
 
 **Respuesta 7:** ¿qué meses dicen `ajustar`, y por cuál de las dos condiciones cada uno? ¿Algún mes dice `retirar`? ¿Qué significa eso en euros?
 
-_(tu respuesta)_
+Dicen `ajustar` julio y agosto de 2017. Julio cumple las dos condiciones: el PSI de `lead_time` es 0.308 (más de 0.25) y el recall cae a 0.473 (menos de 0.85 por 0.581 = 0.494). Agosto solo cumple la del recall (0.436), porque su PSI es 0.227. Mayo (PSI 0.162, recall 0.586) y junio (PSI 0.234, recall 0.595) dicen `mantener`. Ningún mes dice `retirar`: en todos el modelo cuesta menos que no usarlo (en julio 167 800 euros contra 198 400, en agosto 147 200 contra 181 400), así que el modelo sigue ahorrando, aunque menos en verano.
 
 **Respuesta 8:** el PSI compara cada mes contra todo el entrenamiento, que incluye eneros y febreros. ¿El PSI de julio mide deriva, o mide el verano? ¿Contra qué referencia compararías julio de 2017?
 
-_(tu respuesta)_
+El PSI de julio (0.308) compara contra todo el entrenamiento, que incluye eneros y febreros de baja temporada: mide en parte el verano (más reservas con distinto `lead_time`), no solo una deriva real. Compararía julio de 2017 contra julio de 2016, el mismo mes del año anterior, para quitar el efecto estacional; si ahí el PSI es bajo, lo que se ve es temporada y no deriva.
 
 **Respuesta 9:** ¿qué meses salen para revisar? De cada 100 huéspedes de Portugal que llegaron en julio, ¿a cuántos se reubicó? ¿Y del resto? `country` es una columna del modelo: ¿la dejarías? ¿Qué necesitas saber para decidirlo, y quién decide?
 
-_(tu respuesta)_
+Salen para revisar julio y agosto. De cada 100 huéspedes de Portugal que llegaron en julio se reubicó a 12.6, y del resto a 8.8 (en agosto, 9.6 contra 6.5; en mayo y junio la tasa de Portugal fue menor que la del resto). Esa tasa es el porcentaje de huéspedes que llegaron y fueron sobrevendidos. `country` es una columna del modelo: antes de dejarla necesito saber si el efecto viene del país o de otra variable correlacionada (como `lead_time` o el tipo de cliente), y si reubicar más a un grupo es un trato injusto que el hotel no quiere. Decide el responsable del hotel, con apoyo de datos y legal.
 
 ## Etapa 6: comunicar
 
@@ -151,19 +151,19 @@ Con los números de `monitoreo.csv` y `reubicados.csv`, escribe lo que le diría
 
 **El título (la conclusión, en una oración):**
 
-_(tu respuesta)_
+El modelo sigue siendo mejor que no usar ninguno, pero pierde recall en julio y agosto y reubica más a los huéspedes de Portugal.
 
 **El número que la sostiene, en euros, con su supuesto:**
 
-_(tu respuesta)_
+De mayo a agosto el modelo cuesta 625 700 euros contra 899 800 sin modelo: ahorra 274 100 euros (30 %), con el supuesto de 200 euros por reubicar a un huésped y 100 por una habitación vacía.
 
 **La limitación que tienen que conocer:**
 
-_(tu respuesta)_
+El PSI de julio (0.308) y agosto (0.227) está inflado por la temporada; el recall baja de 0.59 en mayo y junio a 0.47 en julio y 0.44 en agosto; y la tasa de reubicación de Portugal es 12.6 % contra 8.8 % en julio. El supuesto de costos (200 y 100 euros) no está validado.
 
 **El pedido (qué decisión necesitas de ellos):**
 
-_(tu respuesta)_
+Necesitamos que decidan si el modelo se mantiene, se reentrena con datos de verano (la recomendación) o se retira, y que autoricen revisar el trato a los huéspedes de Portugal.
 
 ## Checklist final
 
@@ -174,4 +174,4 @@ _(tu respuesta)_
 
 **Si terminas antes:** agrega `assigned_room_type` a `CATEGORICAS`, vuelve a correr `entrenar.py` y compara el costo. ¿Cuándo se conoce el tipo de habitación asignada? ¿La usarías para puntuar la semana?
 
-_(tu respuesta)_
+`assigned_room_type` se conoce solo en el check-in (cuando se asigna la habitación), después del momento en que se decide sobrevender, así que no la usaría para puntuar la semana: es otra fuga de información. Reduciría el costo en validación pero esa mejora no existiría en producción.
