@@ -16,17 +16,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿por qué no alcanza con vigilar la salud y el volumen de peticiones del servicio? ¿Qué hay que medir además?**
 
-_(tu respuesta)_
+Porque un servicio puede estar sano (responde rápido y sin errores) y aun así dar predicciones cada vez peores: la salud mide la infraestructura, no la calidad. Además hay que medir las entradas (que sus distribuciones no se desvíen), las salidas del modelo y, cuando llegue la verdad, su desempeño real.
 
 **El artículo dice que la verdad (ground truth) a veces llega con demora, o no llega. ¿Qué propone medir mientras tanto?**
 
-_(tu respuesta)_
+Propone medir indicadores indirectos que se pueden calcular de inmediato: la distribución de las predicciones y de las entradas frente a la de entrenamiento (deriva), y proporciones como la tasa de alertas. Sirven de aviso temprano mientras llega la verdad.
 
 ## Pregunta de apertura
 
 Tu servicio responde en unos milisegundos, `/salud` dice que todo está bien, y cada tarifa dice qué versión la calculó. ¿Qué le pasa a un modelo que responde rápido pero cada vez peor? ¿Cómo te enterarías?
 
-_(tu respuesta)_
+Un modelo que responde rápido pero cada vez peor se degrada en silencio por cambios en los datos o en la relación con el objetivo. Me enteraría guardando cada predicción con un identificador, uniéndola después con el valor real y calculando el error por semana, además de vigilar la distribución de las entradas.
 
 ## Ejercicio 1: la tarifa, instrumentada
 
@@ -43,37 +43,37 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** los 1156 viajes recibieron su tarifa. ¿Qué dicen `/metricas` y `desempeno.py`? ¿Qué podrías afirmar sobre el servicio en noviembre?
 
-_(tu respuesta)_
+`/metricas` muestra latencia baja, cero errores de servidor y pocos errores de validación; con eso solo se puede afirmar que el servicio funcionó bien técnicamente en noviembre. Antes de resolver los TODO `desempeno.py` no puede calcular el error, porque el servicio no guarda las predicciones: nada dice si las tarifas fueron buenas.
 
 **Respuesta 2 (TODO 1 y 2):** antes de correr la simulación, ¿qué latencia p95 esperas, y cuántos errores de validación? ¿Esperas que la latencia cambie entre la primera y la última semana del mes?
 
-_(tu respuesta)_
+Espero una latencia p95 de pocos milisegundos y errores de validación solo en las pocas peticiones inválidas que incluye la simulación. La latencia no debería cambiar entre la primera y la última semana: el modelo y el hardware son los mismos, la latencia no depende del contenido de los viajes.
 
 **Respuesta 3 (TODO 3):** el servicio devuelve `id_prediccion` y lo guarda en el registro. ¿Para qué lo necesita el sistema de cobros? ¿Qué pasaría si solo se guardaran la fecha y la tarifa estimada?
 
-_(tu respuesta)_
+El sistema de cobros guarda la tarifa cobrada y necesita el identificador para unirla con la predicción exacta de ese viaje. Con solo la fecha y la tarifa estimada no habría una clave única (varios viajes comparten fecha), y la unión sería ambigua o imposible.
 
 **Respuesta 4 (TODO 4):** el MAE en prueba de la versión 1 fue 1.17. Antes de correr `desempeno.py`, ¿qué esperas para cada semana de noviembre?
 
-_(tu respuesta)_
+Si el modelo se comportara como en prueba, esperaría un MAE cercano a 1.17 en todas las semanas. Si una semana lo supera con claridad, indicaría que algo cambió en esas semanas (por ejemplo un feriado o un aumento de tarifas) y que el modelo ya no refleja la realidad.
 
 **Lo que mostró el monitoreo:**
 
-_(anota la latencia p95, los errores de validación y de servidor, y el MAE de cada semana)_
+El servicio atendió 1 159 peticiones, 3 con error de validación (422) y ninguna con error de servidor, con latencia p50 de 12 ms y p95 de 13 ms: el sistema parecía sano. Pero el MAE por semana fue 1.18 (semana del 2 de noviembre), 1.34 (9), 4.29 (16) y 4.30 (23), unas 3.7 veces la referencia de 1.17 en las dos últimas semanas. El problema solo se ve al unir las predicciones con las tarifas cobradas.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Mi voto fue por la opción que dice que un servicio con buena latencia y sin errores puede estar sano y aun así predecir mal, por lo que además de las métricas del sistema hay que medir el desempeño del modelo con la verdad que llega después.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Las métricas de sistema (latencia, errores 5xx) no dicen nada sobre la calidad de las predicciones. Para saber si el modelo acierta hay que unir cada predicción con el valor real (por `id_prediccion`) y calcular el error por semana; en el ejercicio el MAE subió mientras el servicio parecía sano.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No cambié de voto. Mi pareja y yo llegamos a lo mismo: sin unir predicciones con la verdad, el monitoreo solo ve que el servicio responde, no que acierta.
 
 ## Ejercicio 2: el fraude, cuando la verdad tarda tres semanas
 
@@ -81,19 +81,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). El se
 
 **Respuesta 1:** el reporte da tres tipos de alerta. ¿Cuáles son de sistema y cuáles de modelo? ¿El día de la latencia alta coincide con alguna semana de recall bajo?
 
-_(tu respuesta)_
+Las alertas de latencia (por día) son de sistema; la tasa de alertas (indirecta) y el recall (semanas maduras) son de modelo. El día de latencia alta no tiene por qué coincidir con las semanas de recall bajo: son problemas distintos con causas distintas, y uno no explica el otro.
 
 **Respuesta 2:** la tasa de alertas se puede calcular el mismo día; el recall, tres semanas después. ¿Qué semana mostró primero el problema la tasa de alertas, y cuándo lo confirmó el recall? ¿Por qué la tasa de alertas no alcanza para decir que el modelo empeoró?
 
-_(tu respuesta)_
+La tasa de alertas muestra el problema primero, porque se calcula el mismo día; el recall lo confirma cuando se cumplen los días de demora de los contracargos. La tasa sola no alcanza: puede bajar porque llegaron menos pagos riesgosos y no porque el modelo empeoró; hace falta el recall para confirmarlo.
 
 **Respuesta 3:** ¿por qué el reporte no muestra el recall de la semana del 23 de noviembre, si ya hay fraudes confirmados de esa semana?
 
-_(tu respuesta)_
+Porque la semana todavía no es madura: los fraudes se confirman hasta 21 días después, así que faltan contracargos por llegar y el recall saldría artificialmente bajo. Calcularlo ahora mezclaría fraudes aún no confirmados con los no detectados.
 
 **Si terminas antes:** cambia `HOY` a `"2026-11-30"` y vuelve a correr. ¿Qué semanas tienen recall? ¿Desde qué día el reporte puede mostrar la caída del recall de la semana del 16?
 
-_(tu respuesta)_
+Con `HOY = 2026-11-30` solo las semanas cuyo domingo más 21 días ya pasó tienen recall (las más antiguas). La caída de la semana del 16 recién se puede mostrar cuando su domingo más 21 días llega a hoy, es decir, a partir de unos días de diciembre.
 
 ## Ejercicio 3: el monitoreo de tu proyecto
 
@@ -115,11 +115,11 @@ Una tabla con cada métrica que vigilas: si es de sistema o de modelo, de dónde
 
 **¿Cuánto tarda en llegar la verdad en tu proyecto, y qué métrica te avisa mientras tanto?**
 
-_(tu respuesta)_
+En mi proyecto la verdad llega cuando se publican las publicaciones y los montos finales de los awards, con una demora de meses. Mientras tanto me avisa la distribución de las predicciones y de las entradas (funders, duraciones) frente a la de entrenamiento.
 
 **¿Qué falla de tu modelo no vería ninguna de tus métricas de sistema?**
 
-_(tu respuesta)_
+Una falla de calidad: el modelo subestimando sistemáticamente los awards grandes, o fallando con un funder nuevo que no estaba en entrenamiento. Ninguna métrica de sistema (latencia, errores, disponibilidad) lo mostraría, porque el servicio respondería rápido y sin errores.
 
 ## Antes de la próxima sesión
 
@@ -127,4 +127,4 @@ _(tu respuesta)_
 
 Desde el 16 de noviembre, el modelo de la tarifa se equivoca casi cuatro veces más que en prueba. Los viajes que recibe el servicio son del mismo tipo que los de octubre: las mismas zonas, las mismas distancias, las mismas horas. ¿Qué cambió, entonces? ¿Lo hubieras detectado mirando solo los viajes que llegan?
 
-_(tu respuesta)_
+Lo que cambió fue la relación entre las entradas y la tarifa (concept drift): los viajes se ven iguales, pero ahora cuestan más, por ejemplo por un aumento de tarifas o un feriado. Mirando solo los viajes que llegan no lo hubiera detectado, porque la distribución de entradas no cambió; solo se ve comparando con la tarifa real.
